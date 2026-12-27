@@ -3,18 +3,23 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Event } from '@/lib/types';
-import { getEvents } from '@/lib/store';
+import { getEvents, getEntryCounts } from '@/lib/store';
 import { useAuth } from '@/lib/hooks/useAuth';
 import { GENRES, CATEGORIES, getToday } from '@/lib/constants';
 
 export default function Home() {
   const [events, setEvents] = useState<Event[]>([]);
+  const [entryCounts, setEntryCounts] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState({ prefecture: '', genre: '', category: '', period: '' });
   const { userId: currentUserId } = useAuth();
 
   useEffect(() => {
     getEvents().then(setEvents).finally(() => setLoading(false));
+    // 件数の取得に失敗しても、一覧そのものは表示する
+    getEntryCounts().then(setEntryCounts).catch((error) => {
+      console.error('エントリー数の取得に失敗しました', error);
+    });
   }, []);
 
   const today = getToday();
@@ -171,6 +176,7 @@ export default function Home() {
                               <p className="text-gray-400">{event.time}〜</p>
                               <p className="text-gray-300 mt-1">{event.prefecture}</p>
                               <p className="text-gray-400 text-xs">{event.location}</p>
+                              <EntryStatus count={entryCounts[event.id]} capacity={event.capacity} isPast={isPast} />
                             </div>
                           </div>
                         </div>
@@ -183,6 +189,37 @@ export default function Home() {
           </>
         )}
       </main>
+    </div>
+  );
+}
+
+function EntryStatus({ count, capacity, isPast }: {
+  count: number | undefined;
+  capacity: number | null;
+  isPast: boolean;
+}) {
+  // 件数が未取得のときは、分かっている定員だけを出す
+  if (count === undefined) {
+    return capacity ? <p className="text-gray-400 text-xs mt-2">定員{capacity}名</p> : null;
+  }
+  if (!capacity) {
+    return <p className="text-gray-300 text-xs mt-2">エントリー {count}名</p>;
+  }
+  if (isPast) {
+    return <p className="text-gray-400 text-xs mt-2">エントリー {count} / {capacity}名</p>;
+  }
+  if (count >= capacity) {
+    return (
+      <div className="mt-2">
+        <p className="text-red-400 font-bold">満員</p>
+        <p className="text-gray-400 text-xs">エントリー {count} / {capacity}名</p>
+      </div>
+    );
+  }
+  return (
+    <div className="mt-2">
+      <p className="text-green-400 font-bold">残り{capacity - count}枠</p>
+      <p className="text-gray-400 text-xs">エントリー {count} / {capacity}名</p>
     </div>
   );
 }
