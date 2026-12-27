@@ -3,10 +3,11 @@
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import Link from 'next/link';
-import { Genre, EventCategory } from '@/lib/types';
+import { Genre, EventCategory, PaymentMethod } from '@/lib/types';
 import { getEvents, getEntries, updateEvent } from '@/lib/store';
 import { supabase } from '@/lib/supabase';
 import { GENRES, CATEGORIES, PREFECTURES } from '@/lib/constants';
+import PaymentFields, { toPaymentData } from '@/app/events/PaymentFields';
 
 const IMAGE_MAX_BYTES = 5 * 1024 * 1024;
 
@@ -30,6 +31,9 @@ export default function EditEvent() {
     capacity: '',
     organizerName: '',
     organizerContact: '',
+    entryFee: '',
+    paymentMethod: '' as PaymentMethod | '',
+    paymentNotes: '',
   });
   const [imageBase64, setImageBase64] = useState<string | null>(null);
 
@@ -67,6 +71,9 @@ export default function EditEvent() {
         capacity: String(event.capacity),
         organizerName: event.organizerName,
         organizerContact: event.organizerContact,
+        entryFee: event.entryFee === undefined ? '' : String(event.entryFee),
+        paymentMethod: event.paymentMethod ?? '',
+        paymentNotes: event.paymentNotes,
       });
       setImageBase64(event.imageBase64 ?? null);
       setLoading(false);
@@ -116,6 +123,7 @@ export default function EditEvent() {
         organizerName: form.organizerName,
         organizerContact: form.organizerContact,
         imageBase64: imageBase64 ?? undefined,
+        ...toPaymentData(form),
       });
       router.push(`/events/${id}`);
     } finally {
@@ -337,6 +345,11 @@ export default function EditEvent() {
               </div>
             </div>
           </div>
+
+          <PaymentFields
+            values={form}
+            onChange={(changes) => setForm((prev) => ({ ...prev, ...changes }))}
+          />
 
           <button
             type="submit"

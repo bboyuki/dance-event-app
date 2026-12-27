@@ -8,6 +8,15 @@ import { getEvents, getEntries, saveEntry, deleteEntry } from '@/lib/store';
 import { useAuth } from '@/lib/hooks/useAuth';
 import { GENRES, getToday } from '@/lib/constants';
 
+/** 「¥3,000（当日現金払い）」の形にする。参加費も支払い方法も未設定なら null */
+function formatEntryFee(event: Event): string | null {
+  const method = event.paymentMethod === '当日現金' ? '当日現金払い' : event.paymentMethod;
+  if (event.entryFee === undefined) return method ?? null;
+  if (event.entryFee === 0) return '無料';
+  const fee = `¥${event.entryFee.toLocaleString('ja-JP')}`;
+  return method ? `${fee}（${method}）` : fee;
+}
+
 export default function EventDetail() {
   const { id } = useParams<{ id: string }>();
   const [event, setEvent] = useState<Event | null>(null);
@@ -110,6 +119,7 @@ export default function EventDetail() {
   const today = getToday();
   const isPast = event.date < today;
   const isFull = entries.length >= event.capacity;
+  const entryFeeText = formatEntryFee(event);
 
   return (
     <div className="min-h-screen bg-gray-950 text-white">
@@ -171,6 +181,23 @@ export default function EventDetail() {
                 <p className="font-medium break-all text-yellow-300">{event.organizerContact}</p>
               </div>
             </div>
+
+            {(entryFeeText || event.paymentNotes) && (
+              <div className="bg-gray-800 rounded-lg px-4 py-3 text-sm mb-4 space-y-1">
+                {entryFeeText && (
+                  <p>
+                    <span className="text-gray-400">参加費: </span>
+                    <span className="font-medium">{entryFeeText}</span>
+                  </p>
+                )}
+                {event.paymentNotes && (
+                  <p className="whitespace-pre-wrap break-words">
+                    <span className="text-gray-400">備考: </span>
+                    {event.paymentNotes}
+                  </p>
+                )}
+              </div>
+            )}
 
             <p className="text-gray-300 text-sm leading-relaxed mb-6">{event.description}</p>
 

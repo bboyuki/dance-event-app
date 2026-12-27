@@ -32,6 +32,9 @@ export async function saveEvent(event: Omit<Event, 'id' | 'createdAt'>): Promise
       organizer_name: event.organizerName,
       organizer_contact: event.organizerContact,
       image_base64: event.imageBase64 ?? null,
+      entry_fee: event.entryFee ?? null,
+      payment_method: event.paymentMethod ?? null,
+      payment_notes: event.paymentNotes,
       user_id: user?.id ?? null,
     })
     .select()
@@ -97,6 +100,9 @@ export async function updateEvent(id: string, event: Omit<Event, 'id' | 'created
       organizer_name: event.organizerName,
       organizer_contact: event.organizerContact,
       image_base64: event.imageBase64 ?? null,
+      entry_fee: event.entryFee ?? null,
+      payment_method: event.paymentMethod ?? null,
+      payment_notes: event.paymentNotes,
     })
     .eq('id', id)
     .select()
@@ -133,6 +139,9 @@ function toEvent(row: Record<string, unknown>): Event {
     organizerName: row.organizer_name as string,
     organizerContact: row.organizer_contact as string,
     imageBase64: row.image_base64 as string | undefined,
+    entryFee: (row.entry_fee as number | null) ?? undefined,
+    paymentMethod: (row.payment_method as Event['paymentMethod'] | null) ?? undefined,
+    paymentNotes: (row.payment_notes as string | null) ?? '',
     createdAt: row.created_at as string,
     userId: row.user_id as string | undefined,
   };

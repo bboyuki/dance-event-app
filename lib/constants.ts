@@ -1,4 +1,4 @@
-import type { Genre, EventCategory } from './types';
+import type { Genre, EventCategory, PaymentMethod } from './types';
 
 export const GENRES: Genre[] = [
   'Breaking', 'Hip Hop', 'Locking', 'Popping', 'House', 'Waacking', 'その他',
@@ -6,6 +6,10 @@ export const GENRES: Genre[] = [
 
 export const CATEGORIES: EventCategory[] = [
   'バトル', 'コンテスト', 'ワークショップ', 'その他',
+];
+
+export const PAYMENT_METHODS: PaymentMethod[] = [
+  '当日現金', '事前振込', 'オンライン決済',
 ];
 
 export const PREFECTURES: string[] = [
