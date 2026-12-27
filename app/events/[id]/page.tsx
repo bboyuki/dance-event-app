@@ -8,6 +8,16 @@ import { getEvents, getEntries, saveEntry, deleteEntry } from '@/lib/store';
 import { useAuth } from '@/lib/hooks/useAuth';
 import { GENRES, getToday } from '@/lib/constants';
 
+function getEntryErrorMessage(error: unknown): string {
+  // Supabase は通信エラーを例外ではなく { message: 'TypeError: Failed to fetch' } のような形で返す
+  // （文言はブラウザごとに異なる）
+  const message = String((error as { message?: unknown } | null)?.message ?? '');
+  if (!navigator.onLine || /failed to fetch|networkerror|load failed|network connection/i.test(message)) {
+    return '通信エラーが発生しました。電波の良い場所で、もう一度お試しください。';
+  }
+  return 'エントリーを送信できませんでした。時間をおいて、もう一度お試しください。';
+}
+
 export default function EventDetail() {
   const { id } = useParams<{ id: string }>();
   const [event, setEvent] = useState<Event | null>(null);
@@ -20,6 +30,7 @@ export default function EventDetail() {
   const [cancelling, setCancelling] = useState(false);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
   const { userId: currentUserId, isAdmin } = useAuth();
 
   const storageKey = `entry_${id}`;
@@ -45,8 +56,17 @@ export default function EventDetail() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!event) return;
     setSubmitting(true);
+    setSubmitError('');
     try {
+      // 画面を開いたあとに定員が埋まっていないか、最新の人数で確かめる
+      const latestEntries = await getEntries(id);
+      if (latestEntries.length >= event.capacity) {
+        setEntries(latestEntries);
+        setSubmitError('定員に達したため、エントリーできませんでした。');
+        return;
+      }
       const entry = await saveEntry({
         eventId: id,
         name: form.name,
@@ -59,10 +79,13 @@ export default function EventDetail() {
       localStorage.setItem(storageKey, entry.id);
       setMyEntryId(entry.id);
       setConfirmedEntry({ name: form.name, genre: form.genre });
-      setEntries(await getEntries(id));
+      setEntries([...latestEntries, entry]);
       setSubmitted(true);
       setShowForm(false);
       setForm({ name: '', genre: '' as Genre, email: '', instagramHandle: '', comment: '' });
+    } catch (error) {
+      console.error(error);
+      setSubmitError(getEntryErrorMessage(error));
     } finally {
       setSubmitting(false);
     }
@@ -179,7 +202,10 @@ export default function EventDetail() {
                 <span className="bg-gray-700 text-gray-400 font-bold px-6 py-2 rounded-lg">開催終了</span>
               ) : !submitted && !isFull ? (
                 <button
-                  onClick={() => setShowForm(!showForm)}
+                  onClick={() => {
+                    setShowForm(!showForm);
+                    setSubmitError('');
+                  }}
                   className="bg-yellow-400 text-gray-950 font-bold px-6 py-2 rounded-lg hover:bg-yellow-300 transition"
                 >
                   {showForm ? 'キャンセル' : 'エントリーする'}
@@ -235,6 +261,11 @@ export default function EventDetail() {
           <div className="bg-gray-900 border border-yellow-400 rounded-xl p-6 mb-6">
             <h3 className="text-lg font-bold mb-4">エントリーフォーム</h3>
             <form onSubmit={handleSubmit} className="space-y-4">
+              {submitError && (
+                <p role="alert" className="bg-red-900/40 border border-red-600 text-red-300 text-sm rounded-lg px-4 py-3">
+                  {submitError}
+                </p>
+              )}
               <div>
                 <label className="block text-sm text-gray-400 mb-1">名前 / ダンサー名 *</label>
                 <input

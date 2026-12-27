@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import type { EventCategory, Genre } from '@/lib/types';
 import { saveEvent } from '@/lib/store';
 import { supabase } from '@/lib/supabase';
 import { GENRES, CATEGORIES, PREFECTURES } from '@/lib/constants';

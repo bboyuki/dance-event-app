@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Event } from '@/lib/types';
 import { getEvents } from '@/lib/store';
 import { useAuth } from '@/lib/hooks/useAuth';
+import { supabase } from '@/lib/supabase';
 import { GENRES, CATEGORIES, getToday } from '@/lib/constants';
 
 export default function Home() {
@@ -12,10 +13,23 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState({ prefecture: '', genre: '', category: '', period: '' });
   const { userId: currentUserId } = useAuth();
+  const [loggingOut, setLoggingOut] = useState(false);
+  const [logoutError, setLogoutError] = useState('');
 
   useEffect(() => {
     getEvents().then(setEvents).finally(() => setLoading(false));
   }, []);
+
+  async function handleLogout() {
+    setLoggingOut(true);
+    setLogoutError('');
+    // 成功すると useAuth が未ログインの状態に切り替わる
+    const { error } = await supabase.auth.signOut();
+    if (error) {
+      setLogoutError('ログアウトできませんでした。もう一度お試しください。');
+    }
+    setLoggingOut(false);
+  }
 
   const today = getToday();
   const weekLater = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toLocaleDateString('sv-SE');
@@ -37,18 +51,28 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-gray-950 text-white">
       <header className="bg-gray-900 border-b border-gray-800 px-4 py-4">
-        <div className="max-w-5xl mx-auto flex items-center justify-between">
+        <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
           <h1 className="text-2xl font-bold tracking-tight">
             <span className="text-yellow-400">DANCE</span> EVENTS
           </h1>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 whitespace-nowrap">
             {currentUserId && (
-              <Link
-                href="/events/my"
-                className="text-sm text-gray-300 hover:text-white transition"
-              >
-                マイイベント
-              </Link>
+              <>
+                <Link
+                  href="/events/my"
+                  className="text-sm text-gray-300 hover:text-white transition"
+                >
+                  マイイベント
+                </Link>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  disabled={loggingOut}
+                  className="text-sm text-gray-300 hover:text-white transition disabled:opacity-50"
+                >
+                  {loggingOut ? 'ログアウト中...' : 'ログアウト'}
+                </button>
+              </>
             )}
             <Link
               href="/events/new"
@@ -58,6 +82,9 @@ export default function Home() {
             </Link>
           </div>
         </div>
+        {logoutError && (
+          <p role="alert" className="max-w-5xl mx-auto mt-2 text-red-400 text-sm text-right">{logoutError}</p>
+        )}
       </header>
 
       <main className="max-w-5xl mx-auto px-4 py-8">
