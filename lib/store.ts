@@ -62,6 +62,17 @@ export async function getEntries(eventId: string): Promise<Entry[]> {
   return (data ?? []).map(toEntry);
 }
 
+// イベントごとのエントリー数（イベントID → 件数）。
+// 件数だけを取得し、参加者の名前・メール・Instagram はブラウザに送らない。
+export async function getEntryCounts(): Promise<Record<string, number>> {
+  const { data, error } = await supabase
+    .from('events')
+    .select('id, entries(count)');
+  if (error) throw error;
+  const rows = (data ?? []) as { id: string; entries: { count: number }[] }[];
+  return Object.fromEntries(rows.map((row) => [row.id, row.entries[0]?.count ?? 0]));
+}
+
 export async function saveEntry(entry: Omit<Entry, 'id' | 'createdAt'>): Promise<Entry> {
   const { data, error } = await supabase
     .from('entries')
