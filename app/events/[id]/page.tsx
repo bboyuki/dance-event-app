@@ -8,16 +8,6 @@ import { getEvents, getEntries, saveEntry, deleteEntry } from '@/lib/store';
 import { useAuth } from '@/lib/hooks/useAuth';
 import { GENRES, getToday } from '@/lib/constants';
 
-function getEntryErrorMessage(error: unknown): string {
-  // Supabase は通信エラーを例外ではなく { message: 'TypeError: Failed to fetch' } のような形で返す
-  // （文言はブラウザごとに異なる）
-  const message = String((error as { message?: unknown } | null)?.message ?? '');
-  if (!navigator.onLine || /failed to fetch|networkerror|load failed|network connection/i.test(message)) {
-    return '通信エラーが発生しました。電波の良い場所で、もう一度お試しください。';
-  }
-  return 'エントリーを送信できませんでした。時間をおいて、もう一度お試しください。';
-}
-
 export default function EventDetail() {
   const { id } = useParams<{ id: string }>();
   const [event, setEvent] = useState<Event | null>(null);
@@ -359,4 +349,14 @@ export default function EventDetail() {
       </main>
     </div>
   );
+}
+
+function getEntryErrorMessage(error: unknown): string {
+  // Supabase は通信エラーを例外ではなく { message: 'TypeError: Failed to fetch' } のような形で返す
+  // （文言はブラウザごとに異なる）
+  const message = String((error as { message?: unknown } | null)?.message ?? '');
+  if (!navigator.onLine || /failed to fetch|networkerror|load failed|network connection/i.test(message)) {
+    return '通信エラーが発生しました。電波の良い場所で、もう一度お試しください。';
+  }
+  return 'エントリーを送信できませんでした。時間をおいて、もう一度お試しください。';
 }
