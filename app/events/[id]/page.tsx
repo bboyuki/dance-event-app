@@ -5,17 +5,9 @@ import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Event, Entry, Genre } from '@/lib/types';
 import { getEvents, getEntries, saveEntry, deleteEntry } from '@/lib/store';
+import { formatEntryFee } from '@/lib/payment';
 import { useAuth } from '@/lib/hooks/useAuth';
 import { GENRES, getToday } from '@/lib/constants';
-
-/** 「¥3,000（当日現金払い）」の形にする。参加費も支払い方法も未設定なら null */
-function formatEntryFee(event: Event): string | null {
-  const method = event.paymentMethod === '当日現金' ? '当日現金払い' : event.paymentMethod;
-  if (event.entryFee === undefined) return method ?? null;
-  if (event.entryFee === 0) return '無料';
-  const fee = `¥${event.entryFee.toLocaleString('ja-JP')}`;
-  return method ? `${fee}（${method}）` : fee;
-}
 
 export default function EventDetail() {
   const { id } = useParams<{ id: string }>();

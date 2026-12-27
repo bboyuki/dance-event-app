@@ -3,11 +3,12 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Genre, EventCategory, PaymentMethod } from '@/lib/types';
+import { Genre, EventCategory } from '@/lib/types';
 import { saveEvent } from '@/lib/store';
 import { supabase } from '@/lib/supabase';
 import { GENRES, CATEGORIES, PREFECTURES } from '@/lib/constants';
-import PaymentFields, { toPaymentData } from '@/app/events/PaymentFields';
+import { EMPTY_PAYMENT, toPaymentData } from '@/lib/payment';
+import PaymentFields from '@/app/events/PaymentFields';
 
 export default function NewEvent() {
   const router = useRouter();
@@ -35,9 +36,7 @@ export default function NewEvent() {
     capacity: '',
     organizerName: '',
     organizerContact: '',
-    entryFee: '',
-    paymentMethod: '' as PaymentMethod | '',
-    paymentNotes: '',
+    ...EMPTY_PAYMENT,
   });
   const [imageBase64, setImageBase64] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);

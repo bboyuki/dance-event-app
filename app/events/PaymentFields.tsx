@@ -1,24 +1,10 @@
 import { PAYMENT_METHODS } from '@/lib/constants';
+import type { PaymentFormValues } from '@/lib/payment';
 import type { PaymentMethod } from '@/lib/types';
-
-export interface PaymentFormValues {
-  entryFee: string;
-  paymentMethod: PaymentMethod | '';
-  paymentNotes: string;
-}
 
 interface Props {
   values: PaymentFormValues;
   onChange: (changes: Partial<PaymentFormValues>) => void;
-}
-
-/** フォームの入力値を保存用の値に変換する（空欄は未設定） */
-export function toPaymentData(values: PaymentFormValues) {
-  return {
-    entryFee: values.entryFee === '' ? undefined : parseInt(values.entryFee, 10),
-    paymentMethod: values.paymentMethod || undefined,
-    paymentNotes: values.paymentNotes,
-  };
 }
 
 /** イベントの作成・編集フォームで共通の、参加費と支払い方法の入力欄 */
