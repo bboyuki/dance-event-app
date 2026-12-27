@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Event, Entry, Genre } from '@/lib/types';
 import { getEvents, getEntries, saveEntry, deleteEntry } from '@/lib/store';
+import { formatEntryFee } from '@/lib/payment';
 import { useAuth } from '@/lib/hooks/useAuth';
 import { GENRES, getToday } from '@/lib/constants';
 
@@ -110,6 +111,7 @@ export default function EventDetail() {
   const today = getToday();
   const isPast = event.date < today;
   const isFull = entries.length >= event.capacity;
+  const entryFeeText = formatEntryFee(event);
 
   return (
     <div className="min-h-screen bg-gray-950 text-white">
@@ -171,6 +173,23 @@ export default function EventDetail() {
                 <p className="font-medium break-all text-yellow-300">{event.organizerContact}</p>
               </div>
             </div>
+
+            {(entryFeeText || event.paymentNotes) && (
+              <div className="bg-gray-800 rounded-lg px-4 py-3 text-sm mb-4 space-y-1">
+                {entryFeeText && (
+                  <p>
+                    <span className="text-gray-400">参加費: </span>
+                    <span className="font-medium">{entryFeeText}</span>
+                  </p>
+                )}
+                {event.paymentNotes && (
+                  <p className="whitespace-pre-wrap break-words">
+                    <span className="text-gray-400">備考: </span>
+                    {event.paymentNotes}
+                  </p>
+                )}
+              </div>
+            )}
 
             <p className="text-gray-300 text-sm leading-relaxed mb-6">{event.description}</p>
 

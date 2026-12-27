@@ -3,9 +3,12 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { Genre, EventCategory } from '@/lib/types';
 import { saveEvent } from '@/lib/store';
 import { supabase } from '@/lib/supabase';
 import { GENRES, CATEGORIES, PREFECTURES } from '@/lib/constants';
+import { EMPTY_PAYMENT, toPaymentData } from '@/lib/payment';
+import PaymentFields from '@/app/events/PaymentFields';
 
 export default function NewEvent() {
   const router = useRouter();
@@ -33,6 +36,7 @@ export default function NewEvent() {
     capacity: '',
     organizerName: '',
     organizerContact: '',
+    ...EMPTY_PAYMENT,
   });
   const [imageBase64, setImageBase64] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -89,6 +93,7 @@ export default function NewEvent() {
         organizerName: form.organizerName,
         organizerContact: form.organizerContact,
         imageBase64: imageBase64 ?? undefined,
+        ...toPaymentData(form),
       });
       router.push(`/events/${event.id}`);
     } finally {
@@ -293,6 +298,11 @@ export default function NewEvent() {
               </div>
             </div>
           </div>
+
+          <PaymentFields
+            values={form}
+            onChange={(changes) => setForm((prev) => ({ ...prev, ...changes }))}
+          />
 
           <button
             type="submit"
