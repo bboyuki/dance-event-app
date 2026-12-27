@@ -28,6 +28,14 @@ export function useAuth(): AuthState {
         loading: false,
       });
     });
+
+    // ログアウトしたら（別タブでの操作も含めて）表示を未ログインに戻す
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'SIGNED_OUT') {
+        setState({ userId: null, userEmail: null, isAdmin: false, loading: false });
+      }
+    });
+    return () => subscription.unsubscribe();
   }, []);
 
   return state;
